@@ -54,10 +54,10 @@ footer{text-align:center;color:#7d9683;font-size:13px;padding:28px 20px 40px}
   <h1>Vạn Truyện Trong Tay,<br><span class="accent">Đọc Theo Cách Của Bạn.</span></h1>
   <p class="desc">Đăng nhập để đọc truyện trong kho, nghe audio, lật từng trang như sách thật và đồng bộ kệ sách, tiến độ đọc theo tài khoản của bạn.</p>
   <div class="btns">
-    <a class="btn btn-main" href="https://ptzfxsqzyhffmdfshkjt.supabase.co/storage/v1/object/public/app-updates/TienThienTruyen.apk">↓ Tải Bản Mới Nhất</a>
+    <a class="btn btn-main" id="dl" href="https://ptzfxsqzyhffmdfshkjt.supabase.co/storage/v1/object/public/app-updates/TienThienTruyen.apk">↓ Tải Bản Mới Nhất</a>
     <a class="btn btn-ghost" href="#huong-dan">Hướng Dẫn Cài Nhanh</a>
   </div>
-  <div class="ver" id="ver"></div>
+  <div class="ver" id="ver">Phiên bản mới nhất: đang kiểm tra…</div>
   <div class="tags"><span class="tag">Android 7.0+</span><span class="tag">Nghe Audio</span><span class="tag">Lật Từng Trang</span><span class="tag">Bình Luận · Đánh Giá</span><span class="tag">Thông Báo Chương Mới</span><span class="tag">Đồng Bộ Tiến Độ</span></div>
 </div>
 <section>
@@ -96,10 +96,22 @@ footer{text-align:center;color:#7d9683;font-size:13px;padding:28px 20px 40px}
 </section>
 <footer>Tiên Thiên Truyện · Ứng dụng đọc truyện Android</footer>
 <script>
-fetch("https://ptzfxsqzyhffmdfshkjt.supabase.co/storage/v1/object/public/app-updates/manifest.json")
-  .then(function(r){return r.json()})
-  .then(function(m){if(m&&m.versionName)document.getElementById("ver").textContent="Phiên bản mới nhất: "+m.versionName;})
-  .catch(function(){});
+(function(){
+  var base="https://ptzfxsqzyhffmdfshkjt.supabase.co/storage/v1/object/public/app-updates/";
+  function load(attempt){
+    fetch(base+"manifest.json?t="+Date.now(),{cache:"no-store"})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(m){
+        if(m&&m.versionName){
+          document.getElementById("ver").textContent="Phiên bản mới nhất: "+m.versionName;
+          var dl=document.getElementById("dl");
+          if(dl&&m.apkUrl)dl.href=m.apkUrl+(m.apkUrl.indexOf("?")>=0?"&":"?")+"v="+(m.versionCode||m.versionName);
+        }
+      })
+      .catch(function(){if(attempt<2)setTimeout(function(){load(attempt+1);},1500);});
+  }
+  load(0);
+})();
 </script>
 </body>
 </html>
